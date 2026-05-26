@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventario Abarrotes</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <section class="setup-screen" id="setupScreen">
+      <form class="setup-card" id="setupForm">
+        <span class="brand-mark">IA</span>
+        <div>
+          <h1>Crear inventario</h1>
+          <p>Registra el usuario y la tienda para empezar a controlar el inventario.</p>
+        </div>
+
+        <label>
+          Nombre del usuario
+          <input id="ownerName" type="text" placeholder="Ej. Maria Lopez" required />
+        </label>
+
+        <label>
+          Nombre de la tienda
+          <input id="storeName" type="text" placeholder="Ej. Abarrotes La Economia" required />
+        </label>
+
+        <button class="primary-button" type="submit">Crear inventario</button>
+      </form>
+    </section>
+
+    <div class="app-shell is-hidden" id="appShell">
+      <aside class="sidebar" aria-label="Navegacion principal">
+        <div class="brand">
+          <span class="brand-mark">IA</span>
+          <div>
+            <strong id="brandStoreName">Abarrotes</strong>
+            <small>Inventario</small>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Secciones">
+          <button class="nav-tab active" data-tab="dashboard" type="button">Panel</button>
+          <button class="nav-tab" data-tab="products" type="button">Productos</button>
+          <button class="nav-tab" data-tab="movements" type="button">Movimientos</button>
+          <button class="nav-tab" data-tab="sales" type="button">Ventas</button>
+          <button class="nav-tab" data-tab="reports" type="button">Reportes</button>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <h1 id="topStoreName">Sistema de inventarios</h1>
+            <p id="topOwnerName">Control de stock, compras, ventas y alertas para tienda de abarrotes.</p>
+          </div>
+          <div class="top-actions">
+            <button class="ghost-button" id="editProfile" type="button">Editar tienda</button>
+            <button class="ghost-button" id="exportData" type="button">Exportar</button>
+            <label class="ghost-button file-button">
+              Importar
+              <input id="importData" type="file" accept="application/json" />
+            </label>
+          </div>
+        </header>
+
+        <section class="tab-panel active" id="dashboard">
+          <div class="metric-grid">
+            <article class="metric">
+              <span>Productos</span>
+              <strong id="metricProducts">0</strong>
+            </article>
+            <article class="metric">
+              <span>Valor inventario</span>
+              <strong id="metricInventoryValue">$0</strong>
+            </article>
+            <article class="metric">
+              <span>Ventas del dia</span>
+              <strong id="metricTodaySales">$0</strong>
+            </article>
+            <article class="metric danger">
+              <span>Alertas</span>
+              <strong id="metricAlerts">0</strong>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Stock bajo</h2>
+              </div>
+              <div id="lowStockList" class="stack-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Ultimos movimientos</h2>
+              </div>
+              <div id="recentMovements" class="stack-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="products">
+          <div class="split-layout">
+            <form class="panel form-panel" id="productForm">
+              <div class="panel-heading">
+                <h2 id="productFormTitle">Nuevo producto</h2>
+              </div>
+              <input type="hidden" id="productId" />
+
+              <label>
+                Nombre
+                <input id="productName" type="text" placeholder="Arroz Diana 500g" required />
+              </label>
+
+              <div class="two-cols">
+                <label>
+                  Codigo
+                  <input id="productSku" type="text" placeholder="SKU001" required />
+                </label>
+                <label>
+                  Categoria
+                  <input id="productCategory" type="text" placeholder="Granos" required />
+                </label>
+              </div>
+
+              <div class="two-cols">
+                <label>
+                  Precio compra
+                  <input id="productCost" type="number" min="0" step="0.01" required />
+                </label>
+                <label>
+                  Precio venta
+                  <input id="productPrice" type="number" min="0" step="0.01" required />
+                </label>
+              </div>
+
+              <div class="two-cols">
+                <label>
+                  Stock actual
+                  <input id="productStock" type="number" min="0" step="1" required />
+                </label>
+                <label>
+                  Stock minimo
+                  <input id="productMinStock" type="number" min="0" step="1" required />
+                </label>
+              </div>
+
+              <label>
+                Vencimiento
+                <input id="productExpiry" type="date" />
+              </label>
+
+              <div class="form-actions">
+                <button class="primary-button" type="submit">Guardar</button>
+                <button class="ghost-button" id="cancelEditProduct" type="button">Cancelar</button>
+              </div>
+            </form>
+
+            <section class="panel table-panel">
+              <div class="panel-heading">
+                <h2>Inventario</h2>
+                <input id="productSearch" type="search" placeholder="Buscar producto..." />
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Producto</th>
+                      <th>Categoria</th>
+                      <th>Stock</th>
+                      <th>Precio</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="productsTable"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="movements">
+          <div class="split-layout narrow">
+            <form class="panel form-panel" id="movementForm">
+              <div class="panel-heading">
+                <h2>Registrar entrada</h2>
+              </div>
+              <label>
+                Producto
+                <select id="movementProduct" required></select>
+              </label>
+              <label>
+                Cantidad
+                <input id="movementQuantity" type="number" min="1" step="1" required />
+              </label>
+              <label>
+                Nota
+                <input id="movementNote" type="text" placeholder="Compra a proveedor" />
+              </label>
+              <button class="primary-button" type="submit">Agregar stock</button>
+            </form>
+
+            <section class="panel table-panel">
+              <div class="panel-heading">
+                <h2>Historial</h2>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Producto</th>
+                      <th>Tipo</th>
+                      <th>Cantidad</th>
+                      <th>Nota</th>
+                    </tr>
+                  </thead>
+                  <tbody id="movementsTable"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="sales">
+          <div class="split-layout narrow">
+            <form class="panel form-panel" id="saleForm">
+              <div class="panel-heading">
+                <h2>Registrar venta</h2>
+              </div>
+              <label>
+                Producto
+                <select id="saleProduct" required></select>
+              </label>
+              <label>
+                Cantidad
+                <input id="saleQuantity" type="number" min="1" step="1" required />
+              </label>
+              <output class="sale-total" id="salePreview">$0</output>
+              <button class="primary-button" type="submit">Vender</button>
+            </form>
+
+            <section class="panel table-panel">
+              <div class="panel-heading">
+                <h2>Ventas recientes</h2>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Producto</th>
+                      <th>Cantidad</th>
+                      <th>Total</th>
+                      <th>Ganancia</th>
+                    </tr>
+                  </thead>
+                  <tbody id="salesTable"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="reports">
+          <div class="content-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Resumen financiero</h2>
+              </div>
+              <div class="report-list" id="financialReport"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Mas vendidos</h2>
+              </div>
+              <div id="topProducts" class="stack-list"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
