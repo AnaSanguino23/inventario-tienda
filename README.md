@@ -20,3 +20,6 @@ Abre `index.html` en el navegador. La informacion se guarda en `localStorage`, a
 ## Siguiente etapa sugerida
 
 Convertir esta base en una app con backend Node.js y SQLite para tener base de datos real, usuarios y respaldo centralizado.
+
+
+Hola por acá
